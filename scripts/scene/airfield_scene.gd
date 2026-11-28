@@ -66,29 +66,31 @@ func _setup_sky_and_lighting() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("5e93bd")
-	sky_mat.sky_horizon_color = Color("cfe4ec")
-	sky_mat.ground_bottom_color = Color("516539")
-	sky_mat.ground_horizon_color = Color("b6cbb8")
-	sky_mat.sun_angle_max = 28.0
+	sky_mat.sky_top_color = Color("74add4")
+	sky_mat.sky_horizon_color = Color("cfe5ef")
+	sky_mat.sky_energy_multiplier = 0.92
+	sky_mat.ground_bottom_color = Color("4a6136")
+	sky_mat.ground_horizon_color = Color("9fb8a4")
+	sky_mat.ground_energy_multiplier = 0.72
+	sky_mat.sun_angle_max = 18.0
 	sky.sky_material = sky_mat
 
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.55
-	env.ambient_light_energy = 0.48
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.fog_enabled = true
-	env.fog_light_color = Color("cfe3ea")
-	env.fog_density = 0.0018
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("c2d8dd")
+	env.ambient_light_energy = 0.30
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_exposure = 0.92
+	env.fog_enabled = false
 	env_node.environment = env
 	add_child(env_node)
 
 	var sun := DirectionalLight3D.new()
-	sun.light_color = Color("fff3d9")
-	sun.light_energy = 1.05
-	sun.rotation_degrees = Vector3(-46.0, -34.0, 0.0)
+	sun.light_color = Color("fff0d4")
+	sun.light_energy = 0.72
+	sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 190.0
 	add_child(sun)
@@ -195,15 +197,15 @@ func _add_label3d(parent: Node3D, text: String, pos: Vector3, color: Color, font
 
 
 func _build_static_environment() -> void:
-	# Main turf ground
-	_add_box(self, Vector3(440.0, 0.4, 380.0), Color("5d7540"), Vector3(0.0, -0.22, 75.0), 0.95)
+	# Main turf ground (rich natural grass contrast so white field markings pop clearly)
+	_add_box(self, Vector3(440.0, 0.4, 380.0), Color("4c6334"), Vector3(0.0, -0.22, 75.0), 0.96)
 	for i in range(26):
-		var stripe_col := Color("73874c") if i % 2 == 0 else Color("697d45")
-		_add_box(self, Vector3(9.0, 0.014, 92.0), stripe_col, Vector3(-112.5 + i * 9.0, -0.01, 40.0), 0.95)
+		var stripe_col := Color("5d753e") if i % 2 == 0 else Color("536b37")
+		_add_box(self, Vector3(9.0, 0.014, 92.0), stripe_col, Vector3(-112.5 + i * 9.0, -0.01, 40.0), 0.96)
 
 	# Pilot concrete apron & curb behind safety line
-	_add_box(self, Vector3(230.0, 0.08, 6.5), Color("a7a28c"), Vector3(0.0, 0.0, -5.2), 0.9)
-	_add_box(self, Vector3(230.0, 0.1, 0.18), Color("ded9c9"), Vector3(0.0, 0.05, -2.0), 0.85)
+	_add_box(self, Vector3(230.0, 0.08, 6.5), Color("97927d"), Vector3(0.0, 0.0, -5.2), 0.92)
+	_add_box(self, Vector3(230.0, 0.1, 0.18), Color("d5d0be"), Vector3(0.0, 0.05, -2.0), 0.88)
 
 	# Perimeter trees
 	var seeded := RandomNumberGenerator.new()
@@ -358,20 +360,20 @@ func rebuild_field() -> void:
 	# Figure-8 concentric circles
 	for side in ["left", "right"]:
 		for radius in [g.inner_radius, g.radius, g.outer_radius]:
-			_add_ring(field_root, Spec.to_scene_pos(g[side]) + Vector3.UP * 0.04, radius, 0.10, Color("e6eed5"), true)
+			_add_ring(field_root, Spec.to_scene_pos(g[side]) + Vector3.UP * 0.04, radius, 0.13, Color("f4f8eb"), true)
 
 	# Home pad H
-	_add_ring(field_root, Spec.to_scene_pos(Spec.HOME) + Vector3.UP * 0.036, 1.5, 0.10, Color("f6f0dc"), true)
-	var home_lbl := _add_label3d(field_root, "H", Spec.to_scene_pos(Spec.HOME) + Vector3.UP * 0.075, Color("ffffff"), 56)
+	_add_ring(field_root, Spec.to_scene_pos(Spec.HOME) + Vector3.UP * 0.036, 1.5, 0.13, Color("fffaf0"), true)
+	var home_lbl := _add_label3d(field_root, "H", Spec.to_scene_pos(Spec.HOME) + Vector3.UP * 0.075, Color("ffffff"), 58)
 	home_lbl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	home_lbl.rotation_degrees.x = -90.0
 
 	# P1-P7 safety cones with reflective white collars
 	for key in g.points:
 		var p := Spec.to_scene_pos(g.points[key])
-		_add_cylinder(field_root, 0.22, 0.55, Color("ea7b3b"), p + Vector3.UP * 0.275, 0.025, 16)
-		_add_cylinder(field_root, 0.14, 0.12, Color("fbf0dc"), p + Vector3.UP * 0.33, 0.10, 16)
-		_add_label3d(field_root, String(key), p + Vector3.UP * 0.96, Color("f7f2dc"), 23)
+		_add_cylinder(field_root, 0.24, 0.58, Color("ea6a28"), p + Vector3.UP * 0.29, 0.03, 16)
+		_add_cylinder(field_root, 0.15, 0.13, Color("fff5e0"), p + Vector3.UP * 0.34, 0.11, 16)
+		_add_label3d(field_root, String(key), p + Vector3.UP * 1.02, Color("ffffff"), 28)
 
 	# Training zone perimeter
 	var corners: Array[Vector3] = [
@@ -381,11 +383,11 @@ func rebuild_field() -> void:
 		Vector3(g.half_length, 0.035, Spec.HOME.z),
 	]
 	for i in range(4):
-		_add_line(field_root, corners[i], corners[(i + 1) % 4], 0.08, Color("ccd8be"), true)
+		_add_line(field_root, corners[i], corners[(i + 1) % 4], 0.10, Color("dce6cf"), true)
 
 	# Pilot safety line (Z = 0)
-	_add_line(field_root, Vector3(-g.half_length, 0.04, 0.0), Vector3(g.half_length, 0.04, 0.0), 0.15, Color("ee7336"), true)
-	_add_label3d(field_root, "飛手安全線", Vector3(0.0, 0.62, -1.0), Color("faebd5"), 28)
+	_add_line(field_root, Vector3(-g.half_length, 0.04, 0.0), Vector3(g.half_length, 0.04, 0.0), 0.18, Color("e65a24"), true)
+	_add_label3d(field_root, "飛手安全線", Vector3(0.0, 0.65, -1.0), Color("ffffff"), 32)
 
 	_last_level = engine.config.level
 	_last_signature = ""

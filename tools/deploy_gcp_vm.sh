@@ -4,7 +4,7 @@ set -euo pipefail
 PROJECT="${GCP_PROJECT:-project-640b14f8-0334-452f-88f}"
 ZONE="${GCP_ZONE:-us-west1-a}"
 VM="${GCP_VM:-free-vm-01}"
-ZIP_URL="https://github.com/PeterHung/aerofield-drone-simulator-godot-4.7.2-gemini-4-neon-high/releases/download/v2.0.0/aerofield-web.zip"
+ZIP_URL="https://github.com/PeterHung/aerofield-drone-simulator-godot-4.7.2-gemini-4-neon-high/releases/latest/download/aerofield-web.zip"
 
 echo "[1/3] Downloading Godot 4.7.2 Web build..."
 curl -fsSL "$ZIP_URL" -o /tmp/aerofield-web.zip
