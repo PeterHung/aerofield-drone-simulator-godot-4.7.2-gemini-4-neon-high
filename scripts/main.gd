@@ -173,7 +173,7 @@ func _build_ui() -> void:
 	brand.add_theme_constant_override("separation", 0)
 	header.add_child(brand)
 	_make_label(brand, "AEROFIELD", 23, ThemeLib.INK)
-	_make_label(brand, "無人機術科飛行訓練工作站  /  GODOT 4.7 EDITION", 11, ThemeLib.MUTED)
+	_make_label(brand, "無人機術科飛行訓練工作站  /  GODOT 4.7.2 · v2.0.2", 11, ThemeLib.MUTED)
 
 	time_label = _make_label(header, "剩餘 30:00", 13, ThemeLib.MUTED)
 	_make_button(header, "訓練紀錄", _show_results)

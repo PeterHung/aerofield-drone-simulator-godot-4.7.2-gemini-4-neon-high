@@ -39,9 +39,9 @@ class GodotWebHandler(http.server.SimpleHTTPRequestHandler):
         ".svg": "image/svg+xml",
     }
     def end_headers(self):
-        if self.path.endswith(".html") or self.path == "/":
-            self.send_header("Cache-Control", "no-cache")
-        elif self.path.endswith((".wasm", ".pck", ".js")):
+        if self.path.endswith((".html", ".pck", ".js")) or self.path == "/":
+            self.send_header("Cache-Control", "no-cache, must-revalidate")
+        elif self.path.endswith(".wasm"):
             self.send_header("Cache-Control", "public, max-age=86400")
         super().end_headers()
 

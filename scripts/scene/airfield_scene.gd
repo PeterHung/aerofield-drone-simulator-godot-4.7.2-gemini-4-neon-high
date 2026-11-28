@@ -64,22 +64,12 @@ func _ready() -> void:
 func _setup_sky_and_lighting() -> void:
 	var env_node := WorldEnvironment.new()
 	var env := Environment.new()
-	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("74add4")
-	sky_mat.sky_horizon_color = Color("cfe5ef")
-	sky_mat.sky_energy_multiplier = 0.92
-	sky_mat.ground_bottom_color = Color("4a6136")
-	sky_mat.ground_horizon_color = Color("9fb8a4")
-	sky_mat.ground_energy_multiplier = 0.72
-	sky_mat.sun_angle_max = 18.0
-	sky.sky_material = sky_mat
-
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
+	# BG_COLOR avoids WebGL2 ProceduralSkyMaterial sRGB/HDR washout inside SubViewport.
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("b9d9e8")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c2d8dd")
-	env.ambient_light_energy = 0.30
+	env.ambient_light_color = Color("cbe0e4")
+	env.ambient_light_energy = 0.34
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.tonemap_exposure = 0.92
@@ -89,7 +79,7 @@ func _setup_sky_and_lighting() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color("fff0d4")
-	sun.light_energy = 0.72
+	sun.light_energy = 0.78
 	sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 190.0
